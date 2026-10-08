@@ -1,8 +1,8 @@
-use crate::{abort_now, check_correctness, sealed::Sealed, SpanRange};
+use crate::{SpanRange, abort_now, check_correctness, sealed::Sealed};
 use proc_macro2::Span;
 use proc_macro2::TokenStream;
 
-use quote::{quote_spanned, ToTokens};
+use quote::{ToTokens, quote_spanned};
 
 /// Represents a diagnostic level
 ///

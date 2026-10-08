@@ -1,4 +1,4 @@
-use proc_macro_error2::abort;
+use strict_proc_macro_error::abort;
 
 struct Foo;
 

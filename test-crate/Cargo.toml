@@ -1,11 +1,8 @@
 [package]
 name = "test-crate"
-version = "0.0.0"
-authors = [
-    "CreepySkeleton <creepy-skeleton@yandex.ru>",
-    "GnomedDev <david2005thomas@gmail.com>",
-]
-edition = "2021"
+version = { workspace = true }
+authors = { workspace = true }
+edition = { workspace = true }
 publish = false
 
 [lib]
@@ -13,13 +10,10 @@ path = "lib.rs"
 proc-macro = true
 
 [dependencies]
-proc-macro-error2 = { path = "../" }
-quote = "1"
-proc-macro2 = "1"
-
-[dependencies.syn]
-version = "3"
-features = ["full"]
+strict-proc-macro-error = { workspace = true }
+quote = { workspace = true }
+proc-macro2 = { workspace = true }
+syn = { workspace = true, features = ["full", "parsing", "printing", "proc-macro"] }
 
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }

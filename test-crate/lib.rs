@@ -1,7 +1,8 @@
 use proc_macro2::{Span, TokenStream};
-use proc_macro_error2::{
-    abort, abort_call_site, diagnostic, emit_call_site_error, emit_call_site_warning, emit_error,
-    emit_warning, proc_macro_error, set_dummy, Diagnostic, Level, OptionExt, ResultExt, SpanRange,
+use strict_proc_macro_error::{
+    Diagnostic, Level, OptionExt, ResultExt, SpanRange, abort, abort_call_site, diagnostic,
+    emit_call_site_error, emit_call_site_warning, emit_error, emit_warning, proc_macro_error,
+    set_dummy,
 };
 
 use quote::quote;
@@ -199,7 +200,7 @@ pub fn append_dummy(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
         impl Default for NeedDefault
     });
 
-    proc_macro_error2::append_dummy(quote!({
+    strict_proc_macro_error::append_dummy(quote!({
         fn default() -> Self {
             NeedDefault::A
         }

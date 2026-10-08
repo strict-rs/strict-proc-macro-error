@@ -1,16 +1,15 @@
 //! This is `#[proc_macro_error]` attribute to be used with
 //! [`proc-macro-error`](https://docs.rs/proc-macro-error2/). There you go.
 
-use crate::parse::parse_input;
 use crate::parse::Attribute;
+use crate::parse::parse_input;
 use proc_macro::TokenStream;
 use proc_macro2::{Literal, Span, TokenStream as TokenStream2, TokenTree};
 use quote::{quote, quote_spanned};
 
 use crate::settings::{
-    parse_settings,
     Setting::{AllowNotMacro, AssertUnwindSafe, ProcMacroHack},
-    Settings,
+    Settings, parse_settings,
 };
 
 mod parse;
@@ -70,7 +69,7 @@ fn impl_proc_macro_error(attr: TokenStream2, input: TokenStream2) -> Result<Toke
             Span::call_site(),
             "#[proc_macro_error] attribute can be used only with procedural macros\n\n  \
             = hint: if you are really sure that #[proc_macro_error] should be applied \
-            to this exact function, use #[proc_macro_error(allow_not_macro)]\n"
+            to this exact function, use #[proc_macro_error(allow_not_macro)]"
                 .into(),
         ));
     }
@@ -93,7 +92,7 @@ fn gen_body(block: &TokenTree, settings: &Settings) -> proc_macro2::TokenStream 
         quote!(|| #block)
     };
 
-    quote!( ::proc_macro_error2::entry_point(#closure, #is_proc_macro_hack) )
+    quote!( ::strict_proc_macro_error::entry_point(#closure, #is_proc_macro_hack) )
 }
 
 fn detect_proc_macro_hack(attrs: &[Attribute]) -> bool {
