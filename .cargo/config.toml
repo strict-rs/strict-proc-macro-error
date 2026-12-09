@@ -1,2 +1,15 @@
+# Shared compiler flags for every workspace compilation.
+build.rustflags = ["--cfg=tokio_unstable"]
+
+term.verbose = false
+
+term.color   = "auto"
+
 [alias]
 stask = ["run", "--package", "stask", "--quiet", "--"]
+# Low-level Cargo primitives retained for direct diagnostic use.
+xtest   = ["test",   "--workspace", "--all-targets", "--all-features"]
+xcheck  = ["check",  "--workspace", "--all-targets", "--all-features", "--locked"]
+xclippy = ["clippy", "--workspace", "--all-targets", "--all-features"]
+xdoc    = ["doc",    "--workspace", "--all-features", "--no-deps"]
+xbuild  = ["build",  "--workspace", "--all-targets", "--all-features", "--release"]
