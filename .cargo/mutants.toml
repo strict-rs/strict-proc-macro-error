@@ -39,7 +39,10 @@
 #   Precedence: a CLI `--all-features` wins over config; `features` lists from CLI
 #     and config are UNIONED. To select features precisely instead, comment this
 #     out and use `features` / `no_default_features` (see OPTIONAL).
-all_features = true
+#   Off in this repository: `nightly` does not compile on stable, and
+#     `just mutants` already selects the `stable` feature profile declared in
+#     `template.config.toml`.
+all_features = false
 
 # test_workspace ------------------------------------------------------------
 # Run the tests of EVERY workspace package against the baseline and each mutant.

@@ -5,9 +5,9 @@ Code:
 ```rust
 #[proc_macro]
 #[proc_macro_error]
-pub fn make_fn(input: TokenStream) -> TokenStream {
+pub fn make_fn(input: TokenStream, _diagnostics: &mut Diagnostics) -> Result<TokenStream, Abort> {
     let mut input = TokenStream2::from(input).into_iter();
-    let name = input.next().unwrap();
+    let name = input.next().expect_or_abort("expected a function name")?;
     if let Some(second) = input.next() {
         abort! { second,
             "I don't like this part!";
@@ -16,7 +16,7 @@ pub fn make_fn(input: TokenStream) -> TokenStream {
         }
     }
 
-    quote!( fn #name() {} ).into()
+    Ok(quote!( fn #name() {} ).into())
 }
 ```
 

@@ -1,41 +1,18 @@
 ## Motivation
 
-Error handling in proc-macros sucks. There's not much of a choice today:
-you either "bubble up" the error up to the top-level of the macro and convert it to
-a [`compile_error!`][compl_err] invocation or just use a good old panic. Both these ways suck:
+A procedural macro has few ways to report an error, and each one falls short on its own:
 
-- Former sucks because it's quite redundant to unroll a proper error handling
-    just for critical errors that will crash the macro anyway; so people mostly
-    choose not to bother with it at all and use panic. Simple `.expect` is too tempting.
+- It can panic. A panic carries no span, so `rustc` highlights the whole invocation and not the token that is wrong. A panic also hides every other error the macro could have reported. Panics are for bugs, not for input the user got wrong.
 
-    Also, if you do decide to implement this `Result`-based architecture in your macro
-    you're going to have to rewrite it entirely once [`proc_macro::Diagnostic`][] is finally
-    stable. Not cool.
+- It can return a `syn::Error` that becomes a [`compile_error!`][compl_err] invocation. That keeps the span. Notes and help lines, warnings, and stand-in tokens for a failed expansion are left to every macro author.
 
-- Later sucks because there's no way to carry out the span info via `panic!`.
-    `rustc` will highlight the invocation itself but not some specific token inside it.
+- There is [`proc_macro::Diagnostic`][], which has notes, help and warnings, but it is still experimental.
 
-    Furthermore, panics aren't for error-reporting at all; panics are for bug-detecting
-    (like unwrapping on `None` or out-of-range indexing) or for early development stages
-    when you need a prototype ASAP so error handling can wait. Mixing these usages only
-    messes things up.
+This crate keeps the `Result`-based flow and adds what is missing from it:
 
-- There is [`proc_macro::Diagnostic`][] which is awesome but it has been experimental
-    for more than a year and is unlikely to be stabilized any time soon.
+- Its `Diagnostic` resembles [`proc_macro::Diagnostic`][] and works on stable. The `nightly` feature hands every diagnostic to the compiler directly.
+- A fatal error is returned with [`abort!`]/[`abort_call_site!`]. Every other error is collected, so one compilation reports all of them.
+- A diagnostic can point at a whole sequence of tokens on stable.
+- A failed expansion can emit a dummy implementation, so that one mistake is not reported a second time wherever the missing item is used.
 
-    This crate's API is intentionally designed to be compatible with `proc_macro::Diagnostic`
-    and delegates to it whenever possible. Once `Diagnostics` is stable this crate
-    will **always** delegate to it, no code changes will be required on user side.
-
-That said, we need a solution, but this solution must meet these conditions:
-
-- It must be better than `panic!`. The main point: it must offer a way to carry the span information
-    over to user.
-- It must take as little effort as possible to migrate from `panic!`. Ideally, a new
-    macro with similar semantics plus ability to carry out span info.
-- It must maintain compatibility with [`proc_macro::Diagnostic`][] .
-- **It must be usable on stable**.
-
-This crate aims to provide such a mechanism. All you have to do is annotate your top-level
-`#[proc_macro]` function with `#[proc_macro_error]` attribute and change panics to
-[`abort!`]/[`abort_call_site!`] where appropriate, see [the Guide][guide].
+See [the Guide][guide].

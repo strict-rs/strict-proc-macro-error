@@ -20,11 +20,14 @@ name = "stask"
 path = "src/main.rs"
 
 [dependencies]
+bpaf.workspace = true
+strict-standard.workspace = true
+template-core.workspace = true
 template-stask.workspace = true
+thiserror.workspace = true
 
 [dev-dependencies]
 strict-test-support.workspace = true
-template-core.workspace = true
 
 [lints]
 workspace = true

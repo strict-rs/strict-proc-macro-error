@@ -14,3 +14,23 @@ regenerate = true
 [repository]
 stage = "strict"
 dependency-resolution = "registry"
+
+# The `nightly` feature compiles only on a nightly toolchain, so the standard
+# gates exclude it, together with the `test-crate` feature that enables it for
+# the fixture macros. `just x nightly` lints and tests both.
+[ecosystems.cargo.features]
+canonical-profile = "stable"
+matrix-profiles = ["no-default", "default", "stable"]
+
+[[ecosystems.cargo.features.profiles]]
+name = "no-default"
+mode = "no-default"
+
+[[ecosystems.cargo.features.profiles]]
+name = "default"
+mode = "default"
+
+[[ecosystems.cargo.features.profiles]]
+name = "stable"
+mode = "all-except"
+exclude = ["strict-proc-macro-error/nightly", "test-crate/nightly"]

@@ -16,6 +16,10 @@ quote = { workspace = true }
 proc-macro2 = { workspace = true }
 syn = { workspace = true, features = ["full", "parsing", "printing", "proc-macro"] }
 
-[lints.clippy]
-pedantic = { level = "warn", priority = -1 }
-module_name_repetitions = { level = "allow" }
+[features]
+# Builds the library that these macros link with its `nightly` backend, so the
+# compiler tests can check what that backend reports.
+nightly = ["strict-proc-macro-error/nightly"]
+
+[lints]
+workspace = true

@@ -5,10 +5,9 @@
 [![docs.rs](https://docs.rs/proc-macro-error2/badge.svg)](https://docs.rs/proc-macro-error2)
 [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-success.svg)](https://github.com/rust-secure-code/safety-dance/)
 
-This crate aims to make error reporting in proc-macros simple and easy to use.
-Migrate from `panic!`-based errors for as little effort as possible!
+This crate aims to make error reporting in proc-macros simple and easy to use, and it never panics. A macro returns a fatal error as the `Err` of its `Result` and collects every other error, so one compilation shows all of them at the tokens they belong to.
 
-Also, you can explicitly [append a dummy token stream][crate::dummy] to your errors.
+Also, you can explicitly append a dummy token stream to your errors with `Diagnostics::set_dummy`.
 
 To achieve this, this crate serves as a tiny shim around `proc_macro::Diagnostic` and
 `compile_error!`. It detects the most preferable way to emit errors based on compiler's version.
@@ -34,9 +33,9 @@ Code:
 ```rust
 #[proc_macro]
 #[proc_macro_error]
-pub fn make_fn(input: TokenStream) -> TokenStream {
+pub fn make_fn(input: TokenStream, _diagnostics: &mut Diagnostics) -> Result<TokenStream, Abort> {
     let mut input = TokenStream2::from(input).into_iter();
-    let name = input.next().unwrap();
+    let name = input.next().expect_or_abort("expected a function name")?;
     if let Some(second) = input.next() {
         abort! { second,
             "I don't like this part!";
@@ -45,7 +44,7 @@ pub fn make_fn(input: TokenStream) -> TokenStream {
         }
     }
 
-    quote!( fn #name() {} ).into()
+    Ok(quote!( fn #name() {} ).into())
 }
 ```
 
@@ -63,30 +62,33 @@ And this is what your users will see in their IDE:
 
 ## Examples
 
-### Panic-like usage
+### Abort-like usage
 
 ```rust
-use proc_macro_error2::{
+use strict_proc_macro_error::{
     proc_macro_error,
     abort,
     abort_call_site,
+    Abort,
+    Diagnostics,
     ResultExt,
     OptionExt,
 };
 use proc_macro::TokenStream;
-use syn::{DeriveInput, parse_macro_input};
+use syn::DeriveInput;
 use quote::quote;
 
 // This is your main entry point
 #[proc_macro]
 // This attribute *MUST* be placed on top of the #[proc_macro] function
 #[proc_macro_error]
-pub fn make_answer(input: TokenStream) -> TokenStream {
-    let input = parse_macro_input!(input as DeriveInput);
+pub fn make_answer(input: TokenStream, _diagnostics: &mut Diagnostics) -> Result<TokenStream, Abort> {
+    // `?` turns a `syn::Error` into an abort
+    let input: DeriveInput = syn::parse(input)?;
 
     if let Err(err) = some_logic(&input) {
         // we've got a span to blame, let's use it
-        // This immediately aborts the proc-macro and shows the error
+        // This immediately returns from the proc-macro and shows the error
         //
         // You can use `proc_macro::Span`, `proc_macro2::Span`, and
         // anything that implements `quote::ToTokens` (almost every type from
@@ -96,7 +98,7 @@ pub fn make_answer(input: TokenStream) -> TokenStream {
 
     // `Result` has some handy shortcuts if your error type implements
     // `Into<Diagnostic>`. `Option` has one unconditionally.
-    more_logic(&input).expect_or_abort("What a careless user, behave!");
+    more_logic(&input).expect_or_abort("What a careless user, behave!")?;
 
     if !more_logic_for_logic_god(&input) {
         // We don't have an exact location this time,
@@ -106,53 +108,53 @@ pub fn make_answer(input: TokenStream) -> TokenStream {
     }
 
     // Now all the processing is done, return `proc_macro::TokenStream`
-    quote!(/* stuff */).into()
+    Ok(quote!(/* stuff */).into())
 }
 ```
 
 ### `proc_macro::Diagnostic`-like usage
 
 ```rust
-use proc_macro_error2::*;
+use strict_proc_macro_error::*;
 use proc_macro::TokenStream;
-use syn::{spanned::Spanned, DeriveInput, ItemStruct, Fields, Attribute , parse_macro_input};
+use syn::{Attribute, Fields, ItemStruct};
 use quote::quote;
 
-fn process_attrs(attrs: &[Attribute]) -> Vec<Attribute> {
+fn process_attrs(attrs: &[Attribute], diagnostics: &mut Diagnostics) -> Vec<Attribute> {
     attrs
         .iter()
         .filter_map(|attr| match process_attr(attr) {
             Ok(res) => Some(res),
             Err(msg) => {
-                emit_error!(attr, "Invalid attribute: {}", msg);
+                emit_error!(diagnostics, attr, "Invalid attribute: {}", msg);
                 None
             }
         })
         .collect()
 }
 
-fn process_fields(_attrs: &Fields) -> Vec<TokenStream> {
+fn process_fields(_fields: &Fields, _diagnostics: &mut Diagnostics) -> Vec<TokenStream> {
     // processing fields in pretty much the same way as attributes
-    unimplemented!()
+    Vec::new()
 }
 
 #[proc_macro]
 #[proc_macro_error]
-pub fn make_answer(input: TokenStream) -> TokenStream {
-    let input = parse_macro_input!(input as ItemStruct);
-    let attrs = process_attrs(&input.attrs);
+pub fn make_answer(input: TokenStream, diagnostics: &mut Diagnostics) -> Result<TokenStream, Abort> {
+    let input: ItemStruct = syn::parse(input)?;
+    let attrs = process_attrs(&input.attrs, diagnostics);
 
     // abort right now if some errors were encountered
     // at the attributes processing stage
-    abort_if_dirty();
+    diagnostics.abort_if_dirty()?;
 
-    let fields = process_fields(&input.fields);
+    let fields = process_fields(&input.fields, diagnostics);
 
     // no need to think about emitted errors
     // #[proc_macro_error] will handle them for you
     //
     // just return a TokenStream as you normally would
-    quote!(/* stuff */).into()
+    Ok(quote!(/* stuff */).into())
 }
 ```
 
@@ -178,45 +180,22 @@ However, if an existing dependency requires a higher MSRV without a semver break
 
 ## Motivation
 
-Error handling in proc-macros sucks. There's not much of a choice today:
-you either "bubble up" the error up to the top-level of the macro and convert it to
-a [`compile_error!`][compl_err] invocation or just use a good old panic. Both these ways suck:
+A procedural macro has few ways to report an error, and each one falls short on its own:
 
-- Former sucks because it's quite redundant to unroll a proper error handling
-    just for critical errors that will crash the macro anyway; so people mostly
-    choose not to bother with it at all and use panic. Simple `.expect` is too tempting.
+- It can panic. A panic carries no span, so `rustc` highlights the whole invocation and not the token that is wrong. A panic also hides every other error the macro could have reported. Panics are for bugs, not for input the user got wrong.
 
-    Also, if you do decide to implement this `Result`-based architecture in your macro
-    you're going to have to rewrite it entirely once [`proc_macro::Diagnostic`][] is finally
-    stable. Not cool.
+- It can return a `syn::Error` that becomes a [`compile_error!`][compl_err] invocation. That keeps the span. Notes and help lines, warnings, and stand-in tokens for a failed expansion are left to every macro author.
 
-- Later sucks because there's no way to carry out the span info via `panic!`.
-    `rustc` will highlight the invocation itself but not some specific token inside it.
+- There is [`proc_macro::Diagnostic`][], which has notes, help and warnings, but it is still experimental.
 
-    Furthermore, panics aren't for error-reporting at all; panics are for bug-detecting
-    (like unwrapping on `None` or out-of-range indexing) or for early development stages
-    when you need a prototype ASAP so error handling can wait. Mixing these usages only
-    messes things up.
+This crate keeps the `Result`-based flow and adds what is missing from it:
 
-- There is [`proc_macro::Diagnostic`][] which is awesome but it has been experimental
-    for more than a year and is unlikely to be stabilized any time soon.
+- Its `Diagnostic` resembles [`proc_macro::Diagnostic`][] and works on stable. The `nightly` feature hands every diagnostic to the compiler directly.
+- A fatal error is returned with [`abort!`]/[`abort_call_site!`]. Every other error is collected, so one compilation reports all of them.
+- A diagnostic can point at a whole sequence of tokens on stable.
+- A failed expansion can emit a dummy implementation, so that one mistake is not reported a second time wherever the missing item is used.
 
-    This crate's API is intentionally designed to be compatible with `proc_macro::Diagnostic`
-    and delegates to it whenever possible. Once `Diagnostics` is stable this crate
-    will **always** delegate to it, no code changes will be required on user side.
-
-That said, we need a solution, but this solution must meet these conditions:
-
-- It must be better than `panic!`. The main point: it must offer a way to carry the span information
-    over to user.
-- It must take as little effort as possible to migrate from `panic!`. Ideally, a new
-    macro with similar semantics plus ability to carry out span info.
-- It must maintain compatibility with [`proc_macro::Diagnostic`][] .
-- **It must be usable on stable**.
-
-This crate aims to provide such a mechanism. All you have to do is annotate your top-level
-`#[proc_macro]` function with `#[proc_macro_error]` attribute and change panics to
-[`abort!`]/[`abort_call_site!`] where appropriate, see [the Guide][guide].
+See [the Guide][guide].
 
 ## Disclaimer
 Please note that **this crate is not intended to be used in any way other

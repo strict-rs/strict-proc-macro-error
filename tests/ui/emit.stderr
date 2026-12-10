@@ -39,6 +39,7 @@ error: This is an error
          = note: format note
          = note: Some note
          = note: spanned simple note
+         = help: spanned simple help
          = note: spanned format note
          = note: Some note
 

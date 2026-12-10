@@ -1,10 +1,8 @@
 use strict_proc_macro_error::abort;
+use strict_proc_macro_error::Abort;
 
 struct Foo;
 
-#[allow(unused)]
-fn foo() {
-    abort!(Foo, "BOOM");
+fn main() -> Result<(), Abort> {
+    abort!(Foo, "BOOM")
 }
-
-fn main() {}
