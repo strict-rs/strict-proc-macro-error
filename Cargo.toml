@@ -1,5 +1,7 @@
 [package]
 name = "strict-proc-macro-error"
+publish = ["strict"]
+include = ["src/**", "tests/**", "README.md", "CHANGELOG.md", "LICENSE-*"]
 authors = { workspace = true }
 version = { workspace = true }
 description = "Fork of a fork, a safe non-panic error macro in proc-macros"
@@ -37,28 +39,18 @@ nightly = ["test-crate/nightly"]
 workspace = true
 
 [workspace]
-members = ["./", "stask", "test-crate", "proc-macro-error-attr"]
+members = ["./", "test-crate", "proc-macro-error-attr"]
 resolver = "3"
 
 [workspace.dependencies]
-# Panic-free test vocabulary, consumed as an external git crate, tracking the
-# crate's main branch. The version requirement (kept in sync with the crate's own
-# version) keeps it off cargo-deny's wildcard ban; `Cargo.lock` records the
-# resolved commit, refreshed by `just update`.
-strict-test-support = { version = "0.2.0", path = "../strict-standard-rs/crates/strict-test-support"}
-# Generic extension capabilities and the consumer-compiled `x` registry.
-template-core = { version = "0.6.0", path = "../template-rs/crates/template-core"}
-template-stask = { version = "0.6.0", path = "../template-rs/crates/template-stask"}
-strict-standard = { version = "0.2.0", path = "../strict-standard-rs/crates/strict-standard"}
-bpaf = { version = "0.10.0", default-features = false, path = "../strict-bpaf"}
-thiserror = { version = "2.1.0", path = "../strict-thiserror"}
+strict-test-support = { version = "0.2.0", registry = "strict" }
 syn = { version = "3", default-features = false }
-trybuild = { version = "1.0.126", features = ["diff"], path = "../strict-trybuild"}
-test-crate = { path = "test-crate" , version = "1.0.0" }
+trybuild = { version = "1.0.128", registry = "strict", features = ["diff"] }
+test-crate = { path = "test-crate" }
 quote = "1"
-proc-macro2 = { version = "1.0.107", path = "../strict-proc-macro"}
-strict-proc-macro-error = { path = ".", version = "1" }
-strict-proc-macro-error-attr = { path = "proc-macro-error-attr", version = "1" }
+proc-macro2 = "1.0.107"
+strict-proc-macro-error = { path = ".", version = "3.0.0", registry = "strict" }
+strict-proc-macro-error-attr = { path = "proc-macro-error-attr", version = "=3.0.0", registry = "strict" }
 
 [workspace.package]
 authors = ["Takumi Shimada <hello@takumi.earth>"]
@@ -69,34 +61,13 @@ license = "MIT OR Apache-2.0"
 publish = false
 readme = "README.md"
 repository = "https://github.com/strict-rs/strict-proc-macro-error"
-version = "1.0.0"
+version = "3.0.0"
 rust-version = "1.100"
 
-[patch."https://github.com/strict-rs/strict-proc-macro-error"]
-strict-proc-macro-error = { path = "." }
-strict-proc-macro-error-attr = { path = "proc-macro-error-attr" }
-test-crate = { path = "test-crate" }
-
-[patch."https://github.com/strict-rs/strict-proc-macro-error.git"]
-strict-proc-macro-error = { path = "." }
-strict-proc-macro-error-attr = { path = "proc-macro-error-attr" }
-test-crate = { path = "test-crate" }
-
 [patch.crates-io]
-proc-macro2 = { version = "1.0.107", path = "../strict-proc-macro"}
-thiserror = { version = "2.1.0", path = "../strict-thiserror"}
-thiserror-impl = { version = "2.1.0", path = "../strict-thiserror/impl"}
-trybuild = { version = "1.0.126", path = "../strict-trybuild"}
-"bpaf" = {  version = "0.10.0", path = "../strict-bpaf" }
-"chrono" = {  version = "0.5.0", path = "../strict-chrono" }
-"lock_api" = {  version = "0.5.0", path = "../parking_lot/lock_api" }
-"logos" = {  version = "0.17.0", path = "../strict-logos" }
-"logos-codegen" = {  version = "0.17.0", path = "../strict-logos/logos-codegen" }
-"logos-derive" = {  version = "0.17.0", path = "../strict-logos/logos-derive" }
-"parking_lot" = {  version = "0.13.0", path = "../parking_lot" }
-"parking_lot_core" = {  version = "0.10.0", path = "../parking_lot/core" }
-"rowan" = {  version = "0.17.0", path = "../strict-rowan" }
-"taplo" = {  version = "0.16.0", path = "../strict-taplo/crates/taplo" }
+proc-macro2 = { version = "=1.0.108", registry = "strict" }
+quote = { version = "=1.0.48", registry = "strict" }
+syn = { version = "=3.0.11", registry = "strict" }
 
 [workspace.lints]
 [workspace.lints.clippy]
