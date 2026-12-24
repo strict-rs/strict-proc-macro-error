@@ -1,7 +1,7 @@
 ### Panic-like usage
 
 ```rust
-use proc_macro_error2::{
+use strict_proc_macro_error::{
     proc_macro_error,
     abort,
     abort_call_site,

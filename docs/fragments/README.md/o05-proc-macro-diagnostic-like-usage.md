@@ -1,7 +1,7 @@
 ### `proc_macro::Diagnostic`-like usage
 
 ```rust
-use proc_macro_error2::*;
+use strict_proc_macro_error::*;
 use proc_macro::TokenStream;
 use syn::{spanned::Spanned, DeriveInput, ItemStruct, Fields, Attribute , parse_macro_input};
 use quote::quote;

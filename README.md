@@ -2,7 +2,6 @@
 
 # Makes error reporting in procedural macros nice and easy
 
-[![docs.rs](https://docs.rs/proc-macro-error2/badge.svg)](https://docs.rs/proc-macro-error2)
 [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-success.svg)](https://github.com/rust-secure-code/safety-dance/)
 
 This crate aims to make error reporting in proc-macros simple and easy to use.
@@ -10,22 +9,16 @@ Migrate from `panic!`-based errors for as little effort as possible!
 
 Also, you can explicitly [append a dummy token stream][crate::dummy] to your errors.
 
-To achieve this, this crate serves as a tiny shim around `proc_macro::Diagnostic` and
-`compile_error!`. It detects the most preferable way to emit errors based on compiler's version.
-When the underlying diagnostic type is finally stabilized, this crate will be simply
-delegating to it, requiring no changes in your code!
-
-So you can just use this crate and have *both* some of `proc_macro::Diagnostic` functionality
-available on stable ahead of time and your error-reporting code future-proof.
+On stable Rust, the macro emits `compile_error!` tokens. Enable the `nightly` feature on a nightly compiler to use `proc_macro::Diagnostic` and emit warnings.
 
 ```toml
 [dependencies]
-proc-macro-error2 = "2.0"
+strict-proc-macro-error = { version = "1.0.1", registry = "cargo-upgrade" }
 ```
 
-*Supports rustc 1.61 and up*
+*Requires Rust `1.100` or newer.*
 
-[Documentation and guide][guide]
+Run `cargo doc --open -p strict-proc-macro-error` in the checkout to read the [macro guide][guide] for this release.
 
 ## Quick example
 
@@ -66,7 +59,7 @@ And this is what your users will see in their IDE:
 ### Panic-like usage
 
 ```rust
-use proc_macro_error2::{
+use strict_proc_macro_error::{
     proc_macro_error,
     abort,
     abort_call_site,
@@ -113,7 +106,7 @@ pub fn make_answer(input: TokenStream) -> TokenStream {
 ### `proc_macro::Diagnostic`-like usage
 
 ```rust
-use proc_macro_error2::*;
+use strict_proc_macro_error::*;
 use proc_macro::TokenStream;
 use syn::{spanned::Spanned, DeriveInput, ItemStruct, Fields, Attribute , parse_macro_input};
 use quote::quote;
@@ -172,7 +165,7 @@ pub fn make_answer(input: TokenStream) -> TokenStream {
 
 ## MSRV policy
 
-The MSRV is currently `1.61`, and this is considered a breaking change to increase.
+The minimum supported Rust version is `1.100` for the runtime, attribute macro, and test crate. Raising this minimum is a breaking change.
 
 However, if an existing dependency requires a higher MSRV without a semver breaking update, this may be raised.
 
@@ -244,9 +237,7 @@ be dual licensed as above, without any additional terms or conditions.
 [compl_err]: https://doc.rust-lang.org/std/macro.compile_error.html
 [`proc_macro::Diagnostic`]: https://doc.rust-lang.org/proc_macro/struct.Diagnostic.html
 
-[crate::dummy]: https://docs.rs/proc-macro-error2/1/proc_macro_error/dummy/index.html
-[crate::multi]: https://docs.rs/proc-macro-error2/1/proc_macro_error/multi/index.html
-
-[`abort_call_site!`]: https://docs.rs/proc-macro-error2/1/proc_macro_error/macro.abort_call_site.html
-[`abort!`]: https://docs.rs/proc-macro-error2/1/proc_macro_error/macro.abort.html
-[guide]: https://docs.rs/proc-macro-error2
+[crate::dummy]: https://github.com/strict-rs/strict-proc-macro-error/blob/upgrade/src/dummy.rs
+[`abort_call_site!`]: https://github.com/strict-rs/strict-proc-macro-error/blob/upgrade/src/macros.rs
+[`abort!`]: https://github.com/strict-rs/strict-proc-macro-error/blob/upgrade/src/macros.rs
+[guide]: https://github.com/strict-rs/strict-proc-macro-error/blob/upgrade/src/lib.rs

@@ -24,9 +24,7 @@ be dual licensed as above, without any additional terms or conditions.
 [compl_err]: https://doc.rust-lang.org/std/macro.compile_error.html
 [`proc_macro::Diagnostic`]: https://doc.rust-lang.org/proc_macro/struct.Diagnostic.html
 
-[crate::dummy]: https://docs.rs/proc-macro-error2/1/proc_macro_error/dummy/index.html
-[crate::multi]: https://docs.rs/proc-macro-error2/1/proc_macro_error/multi/index.html
-
-[`abort_call_site!`]: https://docs.rs/proc-macro-error2/1/proc_macro_error/macro.abort_call_site.html
-[`abort!`]: https://docs.rs/proc-macro-error2/1/proc_macro_error/macro.abort.html
-[guide]: https://docs.rs/proc-macro-error2
+[crate::dummy]: https://github.com/strict-rs/strict-proc-macro-error/blob/upgrade/src/dummy.rs
+[`abort_call_site!`]: https://github.com/strict-rs/strict-proc-macro-error/blob/upgrade/src/macros.rs
+[`abort!`]: https://github.com/strict-rs/strict-proc-macro-error/blob/upgrade/src/macros.rs
+[guide]: https://github.com/strict-rs/strict-proc-macro-error/blob/upgrade/src/lib.rs

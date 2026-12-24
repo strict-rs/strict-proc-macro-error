@@ -1,4 +1,4 @@
-schema-version = "0.3.2"
+schema-version = "0.4.2"
 
 [template]
 id = "rust-template"
@@ -13,4 +13,20 @@ regenerate = true
 
 [repository]
 stage = "upgrade"
-dependency-resolution = "registry"
+
+[ecosystems.cargo.features]
+canonical-profile = "stable"
+matrix-profiles = ["no-default", "default", "stable"]
+
+[[ecosystems.cargo.features.profiles]]
+name = "no-default"
+mode = "no-default"
+
+[[ecosystems.cargo.features.profiles]]
+name = "default"
+mode = "default"
+
+[[ecosystems.cargo.features.profiles]]
+name = "stable"
+mode = "all-except"
+exclude = ["strict-proc-macro-error/nightly"]

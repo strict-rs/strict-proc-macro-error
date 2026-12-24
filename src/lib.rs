@@ -5,13 +5,8 @@
 //!
 //! (Also, you can explicitly [append a dummy token stream](dummy/index.html) to your errors).
 //!
-//! To achieve his, this crate serves as a tiny shim around `proc_macro::Diagnostic` and
-//! `compile_error!`. It detects the best way of emitting available based on compiler's version.
-//! When the underlying diagnostic type is finally stabilized, this crate will simply be
-//! delegating to it requiring no changes in your code!
-//!
-//! So you can just use this crate and have *both* some of `proc_macro::Diagnostic` functionality
-//! available on stable ahead of time *and* your error-reporting code future-proof.
+//! The default backend emits `compile_error!` tokens. The `nightly` feature selects
+//! `proc_macro::Diagnostic` and requires a nightly compiler.
 //!
 //! ## Cargo features
 //!
@@ -21,7 +16,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! strict-proc-macro-error = { version = "1.0.0", default-features = false }
+//! strict-proc-macro-error = { version = "1.0.1", registry = "cargo-upgrade", default-features = false }
 //! ```
 //!
 //! ***Please note that disabling this feature makes sense only if you don't depend on `syn`

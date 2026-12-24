@@ -1,5 +1,8 @@
 [package]
 name = "strict-proc-macro-error-attr"
+publish.workspace = true
+readme.workspace = true
+include = ["/src/**", "/LICENSE-MIT", "/LICENSE-APACHE"]
 version = { workspace = true }
 authors = { workspace = true }
 edition = { workspace = true }
