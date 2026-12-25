@@ -1,7 +1,8 @@
 ## Limitations
 
-- Warnings are emitted only on nightly, they are ignored on stable.
-- "help" suggestions can't have their own span info on stable,
-  (essentially inheriting the parent span).
-- If your macro happens to trigger a panic, no errors will be displayed. This is not a
-  technical limitation but rather intentional design. `panic` is not for error reporting.
+| Configuration | Errors | Warnings and help |
+|---|---|---|
+| Default, including on a nightly compiler | Emit `compile_error!` tokens. | Ignore warnings and use the parent diagnostic's span for help. |
+| `nightly` feature on a nightly compiler | Report through `proc_macro::Diagnostic` during expansion. | Emit warnings and preserve separate help spans. |
+
+Use `Diagnostics::set_dummy` to supply replacement tokens when an expansion fails. Use `append_dummy` to extend them. If a macro panics, the compiler reports the panic and the collector cannot finish.

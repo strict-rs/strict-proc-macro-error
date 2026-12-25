@@ -58,7 +58,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! strict-proc-macro-error = { version = "1.0.0", default-features = false }
+//! strict-proc-macro-error = { version = "3.0.2", registry = "cargo-strict", default-features = false }
 //! ```
 //!
 //! ***Please note that disabling this feature makes sense only if you don't depend on `syn`

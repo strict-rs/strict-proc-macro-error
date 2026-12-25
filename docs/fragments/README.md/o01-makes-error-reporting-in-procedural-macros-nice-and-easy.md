@@ -1,25 +1,19 @@
-# Makes error reporting in procedural macros nice and easy
+# `strict-proc-macro-error`
 
-[![docs.rs](https://docs.rs/proc-macro-error2/badge.svg)](https://docs.rs/proc-macro-error2)
 [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-success.svg)](https://github.com/rust-secure-code/safety-dance/)
 
-This crate aims to make error reporting in proc-macros simple and easy to use, and it never panics. A macro returns a fatal error as the `Err` of its `Result` and collects every other error, so one compilation shows all of them at the tokens they belong to.
+Report invalid input at the tokens a user needs to change. The `#[proc_macro_error]` attribute gives each macro expansion its own `Diagnostics` collector. Return an `Abort` to stop immediately, or collect several errors and report them together.
 
-Also, you can explicitly append a dummy token stream to your errors with `Diagnostics::set_dummy`.
-
-To achieve this, this crate serves as a tiny shim around `proc_macro::Diagnostic` and
-`compile_error!`. It detects the most preferable way to emit errors based on compiler's version.
-When the underlying diagnostic type is finally stabilized, this crate will be simply
-delegating to it, requiring no changes in your code!
-
-So you can just use this crate and have *both* some of `proc_macro::Diagnostic` functionality
-available on stable ahead of time and your error-reporting code future-proof.
+Use Rust `1.100` or newer. Configure the `cargo-strict` and `cargo-upgrade` registries, then add these entries to the procedural macro crate. Keep the syntax and token providers on the same registry as the runtime's own dependencies so the conversions and spans share their Rust types.
 
 ```toml
+[lib]
+proc-macro = true
+
 [dependencies]
-proc-macro-error2 = "2.0"
+strict-proc-macro-error = { version = "3.0.2", registry = "cargo-strict" }
+quote = { version = "1.0.50", registry = "cargo-upgrade" }
+syn = { version = "3.0.13", registry = "cargo-upgrade", features = ["full"] }
 ```
 
-*Supports rustc 1.61 and up*
-
-[Documentation and guide][guide]
+The runtime reexports the matching attribute. Import both from `strict_proc_macro_error`. Run `cargo doc --open -p strict-proc-macro-error` in the checkout to read the [macro guide][guide].

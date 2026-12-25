@@ -1,45 +1,24 @@
-### `proc_macro::Diagnostic`-like usage
+### Collect several errors
+
+To report all invalid names in one expansion, parse a list and pass the collector to `emit_error!`. The following macro uses the same imports as `make_fn` and the same `validate_name` helper.
 
 ```rust
-use strict_proc_macro_error::*;
-use proc_macro::TokenStream;
-use syn::{Attribute, Fields, ItemStruct};
-use quote::quote;
-
-fn process_attrs(attrs: &[Attribute], diagnostics: &mut Diagnostics) -> Vec<Attribute> {
-    attrs
-        .iter()
-        .filter_map(|attr| match process_attr(attr) {
-            Ok(res) => Some(res),
-            Err(msg) => {
-                emit_error!(diagnostics, attr, "Invalid attribute: {}", msg);
-                None
-            }
-        })
-        .collect()
-}
-
-fn process_fields(_fields: &Fields, _diagnostics: &mut Diagnostics) -> Vec<TokenStream> {
-    // processing fields in pretty much the same way as attributes
-    Vec::new()
-}
-
 #[proc_macro]
 #[proc_macro_error]
-pub fn make_answer(input: TokenStream, diagnostics: &mut Diagnostics) -> Result<TokenStream, Abort> {
-    let input: ItemStruct = syn::parse(input)?;
-    let attrs = process_attrs(&input.attrs, diagnostics);
+pub fn make_getters(input: TokenStream, diagnostics: &mut Diagnostics) -> Result<TokenStream, Abort> {
+    use syn::parse::Parser as _;
+    use syn::punctuated::Punctuated;
 
-    // abort right now if some errors were encountered
-    // at the attributes processing stage
+    let names = Punctuated::<syn::Ident, syn::Token![,]>::parse_terminated.parse(input)?;
+    for name in &names {
+        if let Err(error) = validate_name(name) {
+            strict_proc_macro_error::emit_error!(diagnostics, error);
+        }
+    }
     diagnostics.abort_if_dirty()?;
-
-    let fields = process_fields(&input.fields, diagnostics);
-
-    // no need to think about emitted errors
-    // #[proc_macro_error] will handle them for you
-    //
-    // just return a TokenStream as you normally would
-    Ok(quote!(/* stuff */).into())
+    let names = names.iter();
+    Ok(quote!(#(fn #names() -> &'static str { stringify!(#names) })*).into())
 }
 ```
+
+`make_getters!(greet, get_name, farewell);` reports both invalid identifiers. The collector stops code generation after the loop. A separate invocation with valid names receives a fresh collector.

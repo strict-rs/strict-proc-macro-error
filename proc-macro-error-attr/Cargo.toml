@@ -1,6 +1,8 @@
 [package]
 name = "strict-proc-macro-error-attr"
-publish = ["strict"]
+readme = "README.md"
+publish = ["cargo-strict"]
+include = ["src/**", "README.md", "LICENSE-*"]
 version = { workspace = true }
 authors = { workspace = true }
 edition = { workspace = true }

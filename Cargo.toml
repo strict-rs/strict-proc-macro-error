@@ -1,10 +1,11 @@
 [package]
 name = "strict-proc-macro-error"
-publish = ["strict"]
-include = ["src/**", "tests/**", "README.md", "CHANGELOG.md", "LICENSE-*"]
+publish = ["cargo-strict"]
+include = ["/src/**", "/tests/**", "/README.md", "/CHANGELOG.md", "/LICENSE-*"]
 authors = { workspace = true }
 version = { workspace = true }
-description = "Fork of a fork, a safe non-panic error macro in proc-macros"
+description = "Collect procedural macro diagnostics and return fatal errors without panicking"
+readme.workspace = true
 repository = { workspace = true }
 rust-version = { workspace = true }
 keywords = { workspace = true }
@@ -40,17 +41,18 @@ workspace = true
 
 [workspace]
 members = ["./", "test-crate", "proc-macro-error-attr"]
+exclude = ["stask"]
 resolver = "3"
 
 [workspace.dependencies]
-strict-test-support = { version = "0.2.0", registry = "strict" }
-syn = { version = "3", default-features = false }
-trybuild = { version = "1.0.128", registry = "strict", features = ["diff"] }
+strict-test-support = { version = "0.5.3", registry = "cargo-strict" }
+syn = { version = "3.0.13", registry = "cargo-upgrade", default-features = false }
+trybuild = { version = "1.0.130", registry = "cargo-strict", features = ["diff"] }
 test-crate = { path = "test-crate" }
-quote = "1"
-proc-macro2 = "1.0.107"
-strict-proc-macro-error = { path = ".", version = "3.0.0", registry = "strict" }
-strict-proc-macro-error-attr = { path = "proc-macro-error-attr", version = "=3.0.0", registry = "strict" }
+quote = { version = "1.0.50", registry = "cargo-upgrade" }
+proc-macro2 = { version = "1.0.111", registry = "cargo-upgrade" }
+strict-proc-macro-error = { path = ".", version = "3.0.2" }
+strict-proc-macro-error-attr = { path = "proc-macro-error-attr", version = "=3.0.2", registry = "cargo-strict" }
 
 [workspace.package]
 authors = ["Takumi Shimada <hello@takumi.earth>"]
@@ -58,16 +60,15 @@ categories = ["development-tools::procedural-macro-helpers"]
 edition = "2024"
 keywords = ["proc-macro", "error", "errors"]
 license = "MIT OR Apache-2.0"
-publish = false
 readme = "README.md"
 repository = "https://github.com/strict-rs/strict-proc-macro-error"
-version = "3.0.0"
+version = "3.0.2"
 rust-version = "1.100"
 
 [patch.crates-io]
-proc-macro2 = { version = "=1.0.108", registry = "strict" }
-quote = { version = "=1.0.48", registry = "strict" }
-syn = { version = "=3.0.11", registry = "strict" }
+proc-macro2 = { version = "1.0.111", registry = "cargo-upgrade" }
+quote = { version = "1.0.50", registry = "cargo-upgrade" }
+syn = { version = "3.0.13", registry = "cargo-upgrade" }
 
 [workspace.lints]
 [workspace.lints.clippy]
