@@ -45,9 +45,9 @@ exclude = ["stask"]
 resolver = "3"
 
 [workspace.dependencies]
-strict-test-support = { version = "0.5.3", registry = "cargo-strict" }
+strict-test-support = { version = "0.5.4", registry = "cargo-strict" }
 syn = { version = "3.0.13", registry = "cargo-upgrade", default-features = false }
-trybuild = { version = "1.0.130", registry = "cargo-strict", features = ["diff"] }
+trybuild = { version = "1.0.131", registry = "cargo-strict", features = ["diff"] }
 test-crate = { path = "test-crate" }
 quote = { version = "1.0.50", registry = "cargo-upgrade" }
 proc-macro2 = { version = "1.0.111", registry = "cargo-upgrade" }
